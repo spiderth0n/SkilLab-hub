@@ -236,6 +236,14 @@ All tests run offline. LLM calls are tested with a fake transport.
 - **The PWA is read-only** (a static build), and its diffs cover consecutive versions only.
 - **Termux and iOS/Android via Replin** have not been run on a device.
 
+## Quality gates
+
+This repo is part of the [SkilLab project](https://github.com/users/spiderth0n/projects/2). Every SkilLab repo requires a
+`nightly-gate / status` check on `main`: it fails when the project's nightly real-provider run (SkilLab-Router
+`nightly.yml`) is failing or more than 26 hours old. Add the `nightly-override` label to a pull request to bypass it
+(for example, a PR that fixes the nightly). Full rules, the rulesets and the board sync:
+[SkilLab-Router README, "Quality gates"](https://github.com/spiderth0n/SkilLab-Router#quality-gates).
+
 ## License
 
 MIT, see [LICENSE](LICENSE). End-user terms for packaged builds: [EULA.md](EULA.md).
