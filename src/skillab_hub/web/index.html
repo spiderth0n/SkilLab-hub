@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="Browse, search, convert and diff AI agent skills.">
+<title>{{TITLE}}</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/">SkilLab <span>hub</span></a>
+  <input id="q" type="search" placeholder="Search skills (try: pdf, git, csv)" autocomplete="off" aria-label="Search skills">
+</header>
+<nav id="chips" class="chips" aria-label="Suggestions" hidden></nav>
+<main id="view" tabindex="-1"><p class="muted">Loading&hellip;</p></main>
+<footer class="foot">
+  Static build of <a href="https://github.com/spiderth0n/SkilLab-hub">SkilLab-hub</a>.
+  Test skills with <a href="https://github.com/spiderth0n/SkilLab-test">SkilLab-test</a>.
+</footer>
+<script src="app.js"><\/script>
+</body>
+</html>

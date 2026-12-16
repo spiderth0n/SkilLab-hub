@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / py${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11", "3.12", "3.13"]
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest -q
+      - name: Smoke test the CLI
+        shell: bash
+        run: |
+          export SKILLAB_HUB_HOME="$RUNNER_TEMP/skh"
+          skillab-hub add examples/skills
+          skillab-hub search pdf
+          skillab-hub convert pdf-tools --to gemini
+          skillab-hub chat --no-llm "what changed in pdf-tools 1.1?"
+          skillab-hub build-site --examples examples/skills --out "$RUNNER_TEMP/site"

@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "skillab-hub": {
+      "command": "skillab-hub",
+      "args": [
+        "mcp"
+      ],
+      "env": {
+        "SKILLAB_HUB_HOME": "~/.skillab-hub"
+      }
+    }
+  }
+}

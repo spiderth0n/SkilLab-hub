@@ -1,0 +1,184 @@
+{
+  "name": "skillab-hub",
+  "version": "0.1.0",
+  "description": "AI agent skill library MCP server: search, convert, lint, diff and install skills.",
+  "transport": "stdio",
+  "command": "skillab-hub-mcp",
+  "args": [],
+  "env": {
+    "SKILLAB_HUB_HOME": "~/.skillab-hub"
+  },
+  "tools": [
+    {
+      "name": "search_skills",
+      "description": "Full-text search of the skill library (name, description, body, tags).",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "Words to search for.",
+          "required": true
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "description": "Only skills with this tag.",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "description": "Max results.",
+          "required": false,
+          "default": 10
+        }
+      ]
+    },
+    {
+      "name": "list_skills",
+      "description": "List every skill in the library with its latest version.",
+      "parameters": [
+        {
+          "name": "tag",
+          "type": "string",
+          "description": "Only skills with this tag.",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "get_skill",
+      "description": "Get one skill (name or name@version): SKILL.md, files, versions, lint.",
+      "parameters": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Skill name, optionally name@version.",
+          "required": true
+        },
+        {
+          "name": "include_files",
+          "type": "boolean",
+          "description": "Include file contents.",
+          "required": false,
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "convert_skill",
+      "description": "Convert a skill to another agent's format. Returns the files and any lossy-field warnings.",
+      "parameters": [
+        {
+          "name": "source",
+          "type": "string",
+          "description": "Registry name[@version] or a local path.",
+          "required": false
+        },
+        {
+          "name": "skill_md",
+          "type": "string",
+          "description": "Inline SKILL.md text instead of source.",
+          "required": false
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "description": "Target format.",
+          "required": true
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "description": "Source format if a path.",
+          "required": false
+        },
+        {
+          "name": "out",
+          "type": "string",
+          "description": "Optional folder to write the files to.",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "lint_skill",
+      "description": "Validate a skill: frontmatter, description quality, file references.",
+      "parameters": [
+        {
+          "name": "source",
+          "type": "string",
+          "description": "Registry name[@version] or a local path.",
+          "required": false
+        },
+        {
+          "name": "skill_md",
+          "type": "string",
+          "description": "Inline SKILL.md text.",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "diff_skill",
+      "description": "Diff two versions, e.g. from=pdf-tools@1.0.0 to=pdf-tools@1.1.0.",
+      "parameters": [
+        {
+          "name": "from",
+          "type": "string",
+          "description": "from",
+          "required": true
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "description": "to",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "install_skill",
+      "description": "Install name[@version] into a folder in a given format and lock it.",
+      "parameters": [
+        {
+          "name": "spec",
+          "type": "string",
+          "description": "spec",
+          "required": true
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "description": "target",
+          "required": false,
+          "default": "."
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "description": "to",
+          "required": false,
+          "default": "claude"
+        }
+      ]
+    },
+    {
+      "name": "chat",
+      "description": "Plain-language request, e.g. 'find me a skill for PDFs' or 'convert this to cursor rules'. Keeps context between calls.",
+      "parameters": [
+        {
+          "name": "message",
+          "type": "string",
+          "description": "message",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    "filesystem"
+  ],
+  "models": [],
+  "size_mb": 0.3
+}
