@@ -311,6 +311,8 @@ class Registry:
             spec = "%s@%s" % (name, pinned["version"])
         name, version = self.resolve(spec)
         skill = self.get("%s@%s" % (name, version))
+        from . import quarantine as qq
+        qq.guard(skill.name, skill.to_skill_md(), "install", None, self.home)
         conv = formats.export(skill, fmt)
         written = conv.write(target)
         if lock:

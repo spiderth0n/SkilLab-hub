@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from . import formats
+from . import quarantine as qq
 from . import suggest as sg
 from .lint import DESCRIPTION_CODES, lint_skill, suggest_description, summarize
 from .model import Skill, SkillError, decode_entry, find_skill_md, parse_version, read_skill_dir, write_skill_dir
@@ -30,20 +31,29 @@ class Hub:
         looks_like_path = path.exists() or any(c in str(source) for c in "/\\") or str(source).startswith(".")
         if looks_like_path:
             skill, key = formats.import_path(path, fmt, name)
+            qq.guard(skill.name, skill.to_skill_md(), "load", path, self.registry.home)
             return skill, str(path), key
         skill = self.registry.get(str(source))
+        qq.guard(skill.name, skill.to_skill_md(), "load", None, self.registry.home)
         return skill, skill.ref, "registry"
 
     def load_inline(self, skill_md: str, files: dict[str, Any] | None = None) -> Skill:
         return Skill.from_skill_md(skill_md, {k: decode_entry(v) for k, v in (files or {}).items()})
 
     # --- library ----------------------------------------------------------------
+    def _quarantined(self, name: str, version: str | None = None) -> bool:
+        try:
+            skill = self.registry.get("%s@%s" % (name, version) if version else name)
+        except SkillError:
+            return False
+        return qq.check(skill.name, skill.to_skill_md(), None, self.registry.home) is not None
+
     def list(self, tag: str | None = None) -> dict[str, Any]:
-        items = self.registry.summaries(tag)
+        items = [i for i in self.registry.summaries(tag) if not self._quarantined(i["name"], i["version"])]
         return {"skills": items, "count": len(items), "suggestions": sg.for_list(items)}
 
     def search(self, query: str, tag: str | None = None, limit: int = 10) -> dict[str, Any]:
-        results = self.registry.search(query, tag, limit)
+        results = [x for x in self.registry.search(query, tag, limit) if not self._quarantined(x["name"], x.get("version"))]
         total = len(self.registry.names())
         return {"query": query, "results": results, "suggestions": sg.for_search(query, results, total)}
 
@@ -75,11 +85,17 @@ class Hub:
             force: bool = False, fmt: str | None = None) -> dict[str, Any]:
         path = Path(str(source)).expanduser()
         skills: list[Skill] = []
+        subdirs: list[Path] = []
         if path.is_dir() and fmt is None and find_skill_md(path) is None:
             subdirs = [d for d in sorted(path.iterdir()) if d.is_dir() and find_skill_md(d) is not None]
             skills = sorted((read_skill_dir(d) for d in subdirs), key=lambda s: (s.name, parse_version(s.version)))
         if not skills:
             skills = [self.load(source, fmt)[0]]
+        for d in subdirs or [path]:
+            if qq.QDIR in d.resolve().parts:
+                qq.guard(d.name, None, "add", d, self.registry.home)
+        for skill in skills:
+            qq.guard(skill.name, skill.to_skill_md(), "add", path if path.exists() else None, self.registry.home)
         single = len(skills) == 1
         added = []
         with self.lock:
@@ -129,6 +145,7 @@ class Hub:
             skill, origin, src_fmt = source, source.ref, "inline"
         else:
             skill, origin, src_fmt = self.load(source, from_fmt, name)
+        qq.guard(skill.name, skill.to_skill_md(), "export", None, self.registry.home)
         target = formats.get_format(to)
         conv = formats.export(skill, target.key)
         lossy = formats.roundtrip_lossy(skill, target.key)

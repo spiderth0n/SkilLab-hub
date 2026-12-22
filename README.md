@@ -195,6 +195,14 @@ replin convert replin/sample-manifest.json android_shell  --out dist/replin
 replin convert replin/sample-manifest.json ios_shell      --out dist/replin
 ```
 
+## Quarantined skills
+
+Skills that [MalSkill](https://github.com/spiderth0n/SkilLab-MalSkill) quarantined through Fix it are never added, listed,
+searched, converted (exported) or installed by the hub. The hub reads `_quarantine/quarantine.json` from the nearest
+`_quarantine` folder above a source path, from the hub home, and from the registries listed in `SKILLAB_QUARANTINE`.
+A skill is blocked when it sits inside a `_quarantine` folder, when its name was quarantined and the replacement took
+another name, or when its SKILL.md body matches a quarantined original.
+
 ## Architecture
 
 ```text
