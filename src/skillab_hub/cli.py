@@ -455,6 +455,26 @@ def chat_cmd(ctx: typer.Context, message: list[str] = typer.Argument(None, help=
             break
 
 
+@app.command("style-twin-draft")
+def style_twin_draft_cmd(ctx: typer.Context,
+                         request: Path = typer.Option(None, "--request", "-r",
+                                                      help="JSON from the Router dashboard step: selected_skills, "
+                                                           "style_profile, optional name. Omit to use sample data."),
+                         out: Path = typer.Option(Path("styletwin-drafts"), "--out", "-o", help="Local output directory."),
+                         name: str = typer.Option(None, "--name", help="Custom skill name.")) -> None:
+    """Style-twin custom package flow (skeleton): write a LOCAL draft skill (SKILL.md + skill.yaml). Never publishes."""
+    from .styletwin_package import SAMPLE_REQUEST, build_draft
+
+    req = json.loads(request.read_text(encoding="utf-8")) if request else SAMPLE_REQUEST
+    try:
+        res = build_draft(out, list(req.get("selected_skills") or []), dict(req.get("style_profile") or {}),
+                          name or req.get("name") or "my-style-twin")
+    except ValueError as exc:
+        typer.echo(f"error: {exc}")
+        raise typer.Exit(2) from exc
+    emit(ctx, res, lambda r: "Draft written to %s\n  %s\n%s" % (r["draft_dir"], "\n  ".join(r["files"]), r["note"]))
+
+
 def main() -> None:
     for stream in (sys.stdout, sys.stderr):
         try:

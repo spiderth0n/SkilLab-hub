@@ -195,6 +195,10 @@ replin convert replin/sample-manifest.json android_shell  --out dist/replin
 replin convert replin/sample-manifest.json ios_shell      --out dist/replin
 ```
 
+## Style-twin custom package flow (skeleton, on SkilLab-hub-V1)
+
+`skillab-hub style-twin-draft` turns the skills and Style Profile confirmed in the Router dashboard step into a **local draft** custom skill (`SKILL.md` + `skill.yaml`). It never publishes or imports anything. See [docs/style-twin-package.md](docs/style-twin-package.md).
+
 ## Quarantined skills
 
 Skills that [MalSkill](https://github.com/spiderth0n/SkilLab-MalSkill) quarantined through Fix it are never added, listed,
