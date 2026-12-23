@@ -7,7 +7,8 @@ It never publishes, never opens a pull request, never adds the draft to the hub 
 into SkilLab-SKILLS. Real packaging and release stay paused until the owner says otherwise.
 
 Two checks run before anything is written, and there is no switch for them. Balance (balance.py) refuses a selection whose
-tier mix leans too far one way, and a draft needs a delay above 0 ms. The Router runs the same two checks before it hands over; the hub repeats them because it can be called alone.
+tier mix leans too far one way, and a draft needs a delay above 0 ms. The Router runs the
+same two checks before it hands over; the hub repeats them because it can be called alone.
 """
 
 from __future__ import annotations
