@@ -26,7 +26,7 @@ one canonical model of a skill and moves it between agents:
   versions. Demo: **https://spiderth0n.github.io/SkilLab-hub/**
 
 Part of **SkilLab**. Sibling: [SkilLab-test](https://github.com/spiderth0n/SkilLab-test), a test bench that runs
-a skill against test prompts on several models. The shared skills collection is [SkilLab-SKILLS](https://github.com/spiderth0n/SkilLab-SKILLS), with 1,373 skills in four tiers. The hub converts, catalogues, versions and lints skills but does not run them or heal them, so skill executions and heal attempts are recorded by SkilLab-Router in the local audit log of the audit-log Sentinel skill.
+a skill against test prompts on several models. The shared skills collection is [SkilLab-SKILLS](https://github.com/spiderth0n/SkilLab-SKILLS), with 1,374 skills in four tiers. The hub converts, catalogues, versions and lints skills but does not run them or heal them, so skill executions and heal attempts are recorded by SkilLab-Router in the local audit log of the audit-log Sentinel skill.
 
 ## Quick start
 
