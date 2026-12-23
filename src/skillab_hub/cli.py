@@ -459,16 +459,26 @@ def chat_cmd(ctx: typer.Context, message: list[str] = typer.Argument(None, help=
 def style_twin_draft_cmd(ctx: typer.Context,
                          request: Path = typer.Option(None, "--request", "-r",
                                                       help="JSON from the Router dashboard step: selected_skills, "
-                                                           "style_profile, optional name. Omit to use sample data."),
+                                                           "skill_tiers, style_profile, delay_ms, optional name. "
+                                                           "Omit to use sample data."),
                          out: Path = typer.Option(Path("styletwin-drafts"), "--out", "-o", help="Local output directory."),
-                         name: str = typer.Option(None, "--name", help="Custom skill name.")) -> None:
-    """Style-twin custom package flow (skeleton): write a LOCAL draft skill (SKILL.md + skill.yaml). Never publishes."""
+                         name: str = typer.Option(None, "--name", help="Custom skill name."),
+                         delay_ms: float = typer.Option(None, "--delay-ms", help="P-Delay value in ms; wins over the request's."),
+                         settings: list[str] = typer.Option(None, "--balance", help="Override a Balance setting, "
+                                                            "name=value (repeatable).")) -> None:
+    """Style-twin custom package flow (skeleton): write a LOCAL draft skill (SKILL.md + skill.yaml). Never publishes.
+
+    Refuses when Balance finds the tier mix too far off, or when no delay is set."""
+    from .balance import parse_settings
     from .styletwin_package import SAMPLE_REQUEST, build_draft
 
     req = json.loads(request.read_text(encoding="utf-8")) if request else SAMPLE_REQUEST
     try:
         res = build_draft(out, list(req.get("selected_skills") or []), dict(req.get("style_profile") or {}),
-                          name or req.get("name") or "my-style-twin")
+                          name or req.get("name") or "my-style-twin",
+                          delay_ms=req.get("delay_ms") if delay_ms is None else delay_ms,
+                          skill_tiers=req.get("skill_tiers"), proficiency_vector=req.get("proficiency_vector"),
+                          balance_overrides={**(req.get("balance_overrides") or {}), **parse_settings(settings)})
     except ValueError as exc:
         typer.echo(f"error: {exc}")
         raise typer.Exit(2) from exc

@@ -5,6 +5,9 @@ draft of a routable custom skill: SKILL.md and skill.yaml in a local output dire
 
 It never publishes, never opens a pull request, never adds the draft to the hub library and never imports it
 into SkilLab-SKILLS. Real packaging and release stay paused until the owner says otherwise.
+
+Two checks run before anything is written, and there is no switch for them. Balance (balance.py) refuses a selection whose
+tier mix leans too far one way, and a draft needs a delay above 0 ms. The Router runs the same two checks before it hands over; the hub repeats them because it can be called alone.
 """
 
 from __future__ import annotations
@@ -14,6 +17,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from . import balance
+
 STATUS = "skeleton, on SkilLab-hub-V1"
 DRAFT_NOTE = ("Local draft only: nothing is published, no pull request is opened, nothing is added to the hub "
               "library or imported into SkilLab-SKILLS. Real packaging and release stay paused until the owner "
@@ -21,7 +26,10 @@ DRAFT_NOTE = ("Local draft only: nothing is published, no pull request is opened
 
 SAMPLE_REQUEST: dict[str, Any] = {
     "name": "my-style-twin",
-    "selected_skills": ["commit-craft", "tidy-comments"],
+    "selected_skills": ["commit-craft", "tidy-comments", "meeting-summarization", "architecture-decision-record"],
+    "skill_tiers": {"commit-craft": "coding", "tidy-comments": "coding", "meeting-summarization": "handy",
+                    "architecture-decision-record": "architecture"},
+    "delay_ms": 800,
     "style_profile": {
         "profile_id": "sp-sample0001",
         "runtime_policy": "suggest-only",
@@ -47,7 +55,36 @@ def _style_lines(profile: dict[str, Any]) -> list[str]:
             for t in profile.get("traits", [])]
 
 
-def render_skill_md(name: str, selected: list[str], profile: dict[str, Any]) -> str:
+def check_delay(delay_ms: Any) -> int:
+    """The delay a draft must carry, in whole ms. ValueError when it is missing or not more than 0."""
+    if delay_ms is None:
+        raise ValueError("no delay is configured, and a package needs one: set delay_ms in the request or pass --delay-ms")
+    try:
+        ms = 0 if isinstance(delay_ms, bool) else round(float(delay_ms))
+    except (TypeError, ValueError, OverflowError):
+        ms = 0
+    if ms <= 0:
+        raise ValueError(f"a package delay must be more than 0 ms, got {delay_ms!r}")
+    return ms
+
+
+def check_balance(selected: list[str], skill_tiers: dict[str, str] | None, vector: Any = None,
+                  overrides: dict[str, Any] | None = None) -> dict[str, Any]:
+    """The Balance report for a selection. ValueError when a tier is missing or the mix leans too far one way."""
+    tiers = skill_tiers or {}
+    missing = [s for s in selected if s not in tiers]
+    if missing:
+        raise ValueError(f"no tier given for {', '.join(missing)}: skill_tiers must name the tier of every selected skill")
+    counts: dict[str, int] = {}
+    for s in dict.fromkeys(selected):
+        counts[tiers[s]] = counts.get(tiers[s], 0) + 1
+    rep = balance.evaluate(counts, vector, balance.load_config(overrides))
+    if rep["verdict"] == "refuse":
+        raise ValueError(rep["summary"])
+    return rep
+
+
+def render_skill_md(name: str, selected: list[str], profile: dict[str, Any], delay_ms: int) -> str:
     policy = profile.get("runtime_policy", "suggest-only")
     lines = [
         "---",
@@ -73,6 +110,10 @@ def render_skill_md(name: str, selected: list[str], profile: dict[str, Any]) -> 
         "",
         f"Runtime policy: {policy}.",
         "",
+        "## Delay",
+        "",
+        f"Wait {delay_ms} ms before each reply (P-Delay).",
+        "",
         "## How to work",
         "",
         "1. Pick the selected skill that fits the request.",
@@ -83,7 +124,7 @@ def render_skill_md(name: str, selected: list[str], profile: dict[str, Any]) -> 
     return "\n".join(lines)
 
 
-def render_skill_yaml(name: str, selected: list[str], profile: dict[str, Any]) -> str:
+def render_skill_yaml(name: str, selected: list[str], profile: dict[str, Any], delay_ms: int) -> str:
     """Minimal skill.yaml in the SkilLab-SKILLS shape. TODO: fill triggers from the confirmed profile."""
     desc = ("Your personal style-twin: applies your confirmed style profile to "
             f"{', '.join(selected) or 'your selected'} tasks. Use when the user asks for work in their own style.")
@@ -99,6 +140,7 @@ def render_skill_yaml(name: str, selected: list[str], profile: dict[str, Any]) -
         "draft: true",
         "style_profile_id: " + str(profile.get("profile_id", "")),
         "runtime_policy: " + str(profile.get("runtime_policy", "suggest-only")),
+        f"delay_ms: {delay_ms}",
         "selected_skills:",
         *[f"- {s}" for s in selected],
         "triggers:",
@@ -112,21 +154,28 @@ def render_skill_yaml(name: str, selected: list[str], profile: dict[str, Any]) -
 
 
 def build_draft(out_dir: str | Path, selected_skills: list[str], style_profile: dict[str, Any],
-                name: str = "my-style-twin") -> dict[str, Any]:
-    """Write SKILL.md and skill.yaml for the custom skill draft under out_dir/<name>/."""
+                name: str = "my-style-twin", *, delay_ms: Any = None, skill_tiers: dict[str, str] | None = None,
+                proficiency_vector: Any = None, balance_overrides: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Write SKILL.md and skill.yaml for the custom skill draft under out_dir/<name>/.
+
+    Raises ValueError, and writes nothing, without a delay or when Balance refuses the tier mix."""
     if not selected_skills:
         raise ValueError("select at least one confirmed skill")
+    mix = check_balance(selected_skills, skill_tiers, proficiency_vector, balance_overrides)
+    delay = check_delay(delay_ms)
     slug = _slug(name)
     target = Path(out_dir).expanduser() / slug
     target.mkdir(parents=True, exist_ok=True)
-    (target / "SKILL.md").write_text(render_skill_md(slug, selected_skills, style_profile), encoding="utf-8", newline="\n")
-    (target / "skill.yaml").write_text(render_skill_yaml(slug, selected_skills, style_profile), encoding="utf-8", newline="\n")
+    (target / "SKILL.md").write_text(render_skill_md(slug, selected_skills, style_profile, delay), encoding="utf-8", newline="\n")
+    (target / "skill.yaml").write_text(render_skill_yaml(slug, selected_skills, style_profile, delay), encoding="utf-8", newline="\n")
     return {
         "status": STATUS,
         "draft_dir": str(target),
         "files": [str(target / "SKILL.md"), str(target / "skill.yaml")],
         "selected_skills": list(selected_skills),
         "style_profile_id": style_profile.get("profile_id"),
+        "delay_ms": delay,
+        "balance": mix,
         "published": False,
         "note": DRAFT_NOTE,
         "suggestions": [{"text": f"review {target / 'SKILL.md'}"},
