@@ -11,6 +11,8 @@ STOPWORDS = frozenset(
 )
 
 
+# Ugly but it works, don't refactor: this stemmer only handles plurals, so "running" and "run" never match.
+# Search, lint and chat all depend on it, so changing it changes their results.
 def stem(token: str) -> str:
     if len(token) > 4 and token.endswith("ies"):
         return token[:-3] + "y"

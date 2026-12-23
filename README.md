@@ -1,10 +1,9 @@
 # SkilLab-hub
 
-**Convert, catalogue, version and lint AI agent skills, and let any agent on any platform use them.**
+I built SkilLab-hub to convert, catalogue, version and lint AI agent skills, so any agent on any platform can use them. I kept one canonical model of a skill in the middle, because every agent wants the same skill in a different shape.
 
 A *skill* is a folder with a `SKILL.md` (YAML frontmatter with `name` and `description`, then Markdown
-instructions) plus optional scripts and resources, the shape Anthropic's Claude Skills use. SkilLab-hub keeps
-one canonical model of a skill and moves it between agents:
+instructions) plus optional scripts and resources, the shape Anthropic's Claude Skills use. Here is what I put in it:
 
 - **Converter**: Claude / Grok Bot skill folders, Cursor, Windsurf, Cline and Continue rules, Codex and
   generic `AGENTS.md` sections, Gemini CLI `GEMINI.md`, OpenAI GPT/Assistants JSON, and a generated MCP
@@ -15,8 +14,8 @@ one canonical model of a skill and moves it between agents:
   `install` any version in any format, `pin` versions in a `skillab.lock.json`.
 - **Lint**: required frontmatter, description quality (length, vague words, missing "Use when..." trigger,
   first person), broken file references, script shebangs and permissions, plus a suggested rewrite.
-- **Conversational**: `skillab-hub chat` understands "find me a skill for PDFs", "convert this to cursor
-  rules", "what changed in 1.1?". Rules-based offline; an LLM is used only if you configure one.
+- **Conversational**: I made the chat rules-based and offline by default, and an LLM is used only if you configure one. `skillab-hub chat` understands "find me a skill for PDFs", "convert this to cursor
+  rules", "what changed in 1.1?".
 - **Suggestions everywhere**: every CLI command, HTTP response and MCP tool result ends with a short list of
   next steps ("also export to Gemini", "lint found a vague description - suggested rewrite: ...",
   "3 similar skills exist", "bump to 1.1.0?").
