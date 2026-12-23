@@ -21,7 +21,7 @@ DRAFT_NOTE = ("Local draft only: nothing is published, no pull request is opened
 
 SAMPLE_REQUEST: dict[str, Any] = {
     "name": "my-style-twin",
-    "selected_skills": ["style-coder", "style-reviewer"],
+    "selected_skills": ["commit-craft", "tidy-comments"],
     "style_profile": {
         "profile_id": "sp-sample0001",
         "runtime_policy": "suggest-only",
