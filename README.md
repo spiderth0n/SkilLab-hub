@@ -7,7 +7,7 @@ instructions) plus optional scripts and resources, the shape Anthropic's Claude 
 
 - **Converter**: Claude / Grok Bot skill folders, Cursor, Windsurf, Cline and Continue rules, Codex and
   generic `AGENTS.md` sections, Gemini CLI `GEMINI.md`, OpenAI GPT/Assistants JSON, and a generated MCP
-  prompt server. Every export is round-trip checked and lossy spots are reported as warnings.
+  prompt server. I checked every export round-trip and reported lossy spots as warnings.
 - **Library**: `add / list / search / show` over a local registry (folder + JSON index), full-text search over
   name, description, body and tags.
 - **Version history**: semantic versions per skill, `diff skill@1.0.0 skill@1.1.0`, changelog, `bump`,
@@ -16,16 +16,16 @@ instructions) plus optional scripts and resources, the shape Anthropic's Claude 
   first person), broken file references, script shebangs and permissions, plus a suggested rewrite.
 - **Conversational**: I made the chat rules-based and offline by default, and an LLM is used only if you configure one. `skillab-hub chat` understands "find me a skill for PDFs", "convert this to cursor
   rules", "what changed in 1.1?".
-- **Suggestions everywhere**: every CLI command, HTTP response and MCP tool result ends with a short list of
+- **Suggestions everywhere**: I made every CLI command, HTTP response and MCP tool result end with a short list of
   next steps ("also export to Gemini", "lint found a vague description - suggested rewrite: ...",
   "3 similar skills exist", "bump to 1.1.0?").
-- **Many doors, one core**: CLI, Python library, MCP server (stdio and streamable HTTP), and a local HTTP/JSON
+- **Many doors, one core**: I put one core behind every door: CLI, Python library, MCP server (stdio and streamable HTTP), and a local HTTP/JSON
   API with an OpenAPI spec. Drop-in instructions for common agents are in [`integrations/`](integrations/).
 - **Desktop and mobile**: an installable, offline-capable PWA to browse, search, preview exports and diff
   versions. Demo: **https://spiderth0n.github.io/SkilLab-hub/**
 
 Part of **SkilLab**. Sibling: [SkilLab-test](https://github.com/spiderth0n/SkilLab-test), a test bench that runs
-a skill against test prompts on several models. The shared skills collection is [SkilLab-SKILLS](https://github.com/spiderth0n/SkilLab-SKILLS), with 1,376 skills in four tiers. The hub converts, catalogues, versions and lints skills but does not run them or heal them, so skill executions and heal attempts are recorded by SkilLab-Router in the local audit log of the audit-log Sentinel skill.
+a skill against test prompts on several models. The shared skills collection is [SkilLab-SKILLS](https://github.com/spiderth0n/SkilLab-SKILLS), with 1,376 skills in four tiers. I built the hub to convert, catalogue, version and lint skills, but not to run or heal them, so skill executions and heal attempts are recorded by SkilLab-Router in the local audit log of the audit-log Sentinel skill.
 
 ## Quick start
 
@@ -83,7 +83,7 @@ column is what changes in practice, and `convert` prints it as warnings. Hand-wr
 `skillab:meta` comment import fine but get default version `0.1.0` and no tags. Descriptions are normalised to
 one line.
 
-Import auto-detects the format from the path (`SKILL.md`, `.mdc`, `.windsurf/`, `.clinerules/`, `.continue/`,
+I made import auto-detect the format from the path (`SKILL.md`, `.mdc`, `.windsurf/`, `.clinerules/`, `.continue/`,
 `GEMINI.md`, `AGENTS.md`, `prompts.json`, `*.json`); pass `--from` to override and `--name` to pick one skill
 from a file holding several.
 
@@ -104,7 +104,7 @@ pdf-tools@1.0.0 -> pdf-tools@1.1.0. Changed: description; version; tags; body; f
 you> 2          # runs suggestion 2
 ```
 
-The rule-based parser runs offline and keeps context ("this", "it"). Type a number to run a suggestion. For
+I made the rule-based parser run offline and keep context ("this", "it"). Type a number to run a suggestion. For
 lines the rules don't understand, an LLM can be consulted. It is **off by default**:
 
 | Variable | Meaning |
@@ -167,7 +167,7 @@ skillab-hub install pdf-tools@1.0.0 --to claude --target bench-old   # compare t
 ```
 
 It also works with any converted format: `--to cursor` / `--to gemini` write the files a given agent reads.
-The two repos were built in parallel; this hook relies only on the standard SKILL.md folder shape, not on
+I built the two repos in parallel, so I made this hook rely only on the standard SKILL.md folder shape, not on
 SkilLab-test's CLI.
 
 ## Web UI (PWA)
@@ -196,12 +196,11 @@ replin convert replin/sample-manifest.json ios_shell      --out dist/replin
 
 ## Style-twin custom package flow (skeleton, on SkilLab-hub-V1)
 
-`skillab-hub style-twin-draft` turns the skills and Style Profile confirmed in the Router dashboard step into a **local draft** custom skill (`SKILL.md` + `skill.yaml`). It writes nothing when the skill mix fails the Balance check or no delay is set. It never publishes or imports anything. See [docs/style-twin-package.md](docs/style-twin-package.md).
+I built `skillab-hub style-twin-draft` to turn the skills and Style Profile confirmed in the Router dashboard step into a **local draft** custom skill (`SKILL.md` + `skill.yaml`). I made it write nothing when the skill mix fails the Balance check or no delay is set, and it never publishes or imports anything. See [docs/style-twin-package.md](docs/style-twin-package.md).
 
 ## Quarantined skills
 
-Skills that [MalSkill](https://github.com/spiderth0n/SkilLab-MalSkill) quarantined through Fix it are never added, listed,
-searched, converted (exported) or installed by the hub. The hub reads `_quarantine/quarantine.json` from the nearest
+I made the hub never add, list, search, convert (export) or install skills that [MalSkill](https://github.com/spiderth0n/SkilLab-MalSkill) quarantined through Fix it. The hub reads `_quarantine/quarantine.json` from the nearest
 `_quarantine` folder above a source path, from the hub home, and from the registries listed in `SKILLAB_QUARANTINE`.
 A skill is blocked when it sits inside a `_quarantine` folder, when its name was quarantined and the replacement took
 another name, or when its SKILL.md body matches a quarantined original.
