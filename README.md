@@ -25,7 +25,7 @@ instructions) plus optional scripts and resources, the shape Anthropic's Claude 
   versions. Demo: **https://spiderth0n.github.io/SkilLab-hub/**
 
 Part of **SkilLab**. Sibling: [SkilLab-test](https://github.com/spiderth0n/SkilLab-test), a test bench that runs
-a skill against test prompts on several models. The shared skills collection is [SkilLab-SKILLS](https://github.com/spiderth0n/SkilLab-SKILLS), with 1,376 skills in four tiers. I built the hub to convert, catalogue, version and lint skills, but not to run or heal them, so skill executions and heal attempts are recorded by SkilLab-Router in the local audit log of the audit-log Sentinel skill.
+a skill against test prompts on several models. The shared skills collection is [SkilLab-SKILLS](https://github.com/spiderth0n/SkilLab-SKILLS), with 1,377 skills in four tiers. I built the hub to convert, catalogue, version and lint skills, but not to run or heal them, so skill executions and heal attempts are recorded by SkilLab-Router in the local audit log of the audit-log Sentinel skill.
 
 ## Quick start
 
