@@ -12,3 +12,8 @@ _site/
 htmlcov/
 /skills/
 /bench/
+
+# Local secrets and settings: never commit these
+.env
+.env.*
+!.env.example
