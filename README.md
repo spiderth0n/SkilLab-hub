@@ -1,5 +1,7 @@
 # SkilLab-hub
 
+> **V2 documentation** for branch `SkilLab-hub-V2`. Stable core is `main`; V2 changes reach it only through pull requests. See [SkilLab branches](https://github.com/spiderth0n/SkilLab/blob/SkilLabV2/docs/BRANCHES.md) and [installation on every OS](https://github.com/spiderth0n/SkilLab/blob/SkilLabV2/docs/INSTALL.md).
+
 I built SkilLab-hub to convert, catalogue, version and lint AI agent skills, so any agent on any platform can use them. I kept one canonical model of a skill in the middle, because every agent wants the same skill in a different shape.
 
 A *skill* is a folder with a `SKILL.md` (YAML frontmatter with `name` and `description`, then Markdown
@@ -30,7 +32,7 @@ a skill against test prompts on several models. The shared skills collection is 
 ## Quick start
 
 ```bash
-pip install "git+https://github.com/spiderth0n/SkilLab-hub"     # Python 3.11+; Windows, macOS, Linux, Termux
+pip install "git+https://github.com/spiderth0n/SkilLab-hub@SkilLab-hub-V2"     # Python 3.11+; Windows, macOS, Linux, Termux
 skillab-hub add examples/skills          # (from a clone) adds 4 example skills, pdf-tools in two versions
 skillab-hub search pdf
 skillab-hub show pdf-tools
@@ -183,18 +185,11 @@ workflow deploys the demo on every push to `main`.
 
 ## Replin: package as a desktop or mobile plugin
 
-[Replin](https://github.com/spiderth0n/Replin) turns MCP servers into plugins for Claude Desktop, generic MCP
-clients, Android and iOS. A manifest is in [`replin/sample-manifest.json`](replin/sample-manifest.json).
+Use [Replin](https://github.com/spiderth0n/Replin) with [`replin/sample-manifest.json`](replin/sample-manifest.json) to turn this MCP server into plugins for Claude Desktop, generic MCP clients, Android and iOS. Commands: [Packaging with Replin](https://github.com/spiderth0n/SkilLab/blob/SkilLabV2/docs/INSTALL.md#package-a-component-with-replin).
 
-```bash
-pip install git+https://github.com/spiderth0n/Replin
-replin convert replin/sample-manifest.json claude_desktop --out dist/replin
-replin convert replin/sample-manifest.json generic_mcp    --out dist/replin
-replin convert replin/sample-manifest.json android_shell  --out dist/replin
-replin convert replin/sample-manifest.json ios_shell      --out dist/replin
-```
+## Style-twin custom package flow
 
-## Style-twin custom package flow (skeleton, on SkilLab-hub-V1)
+<a id="style-twin-custom-package-flow-skeleton-on-skillab-hub-v1"></a>
 
 I built `skillab-hub style-twin-draft` to turn the skills and Style Profile confirmed in the Router dashboard step into a **local draft** custom skill (`SKILL.md` + `skill.yaml`). I made it write nothing when the skill mix fails the Balance check or no delay is set, and it never publishes or imports anything. See [docs/style-twin-package.md](docs/style-twin-package.md).
 
@@ -248,11 +243,7 @@ All tests run offline. LLM calls are tested with a fake transport.
 
 ## Quality gates
 
-This repo is part of the [SkilLab project](https://github.com/users/spiderth0n/projects/2). Every SkilLab repo requires a
-`nightly-gate / status` check on `main`: it fails when the project's nightly real-provider run (SkilLab-Router
-`nightly.yml`) is failing or more than 26 hours old. Add the `nightly-override` label to a pull request to bypass it
-(for example, a PR that fixes the nightly). Full rules, the rulesets and the board sync:
-[SkilLab-Router README, "Quality gates"](https://github.com/spiderth0n/SkilLab-Router#quality-gates).
+Pull requests into stable `main` require the `nightly-gate / status` check. See the [shared quality gate rules](https://github.com/spiderth0n/SkilLab-Router/blob/SkilLab-Router-V2/README.md#quality-gates).
 
 ## License
 
